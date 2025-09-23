@@ -35,7 +35,7 @@ export default function TodoDetailPage() {
     error
   } = useQuery({
     queryKey: ["todos", id],
-    queryFn: fetchTodo.bind(null, id),
+    queryFn: () => fetchTodo(id),
   });
 
   if (isLoading) {
