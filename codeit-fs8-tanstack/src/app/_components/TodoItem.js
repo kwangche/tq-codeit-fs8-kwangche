@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-export default function TodoItem({ todo }) {
+export default function TodoItem({ todo, onToggle = null }) {
   const router = useRouter();
 
   const handleViewDetail = () => {
@@ -12,6 +12,13 @@ export default function TodoItem({ todo }) {
   return (
     <div className="flex items-center justify-between p-4 border-b">
       <div className="flex items-center">
+        <input 
+          type="checkbox" 
+          checked={todo.completed} 
+          onChange={() =>
+            onToggle({ id: todo.id, currentCompleted: todo.completed })
+          }
+        />
         <span
           style={{ textDecoration: todo.completed ? "line-through" : "none" }}
         >

@@ -52,7 +52,7 @@ export const deleteTodo = async (id) => {
 };
 
 // 할 일 완료 상태 토글
-export const toggleTodoStatus = async (id, currentCompleted) => {
+export const toggleTodoStatus = async ({id, currentCompleted}) => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "PATCH",
     headers: {
