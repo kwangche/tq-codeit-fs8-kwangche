@@ -2,48 +2,21 @@
   "todos": [
     {
       "title": "json-server 데이터1",
-      "completed": true,
+      "completed": false,
+      "liked": false,
       "id": 1
     },
     {
       "title": "json-server 데이터2",
-      "completed": true,
+      "completed": false,
+      "liked": true,
       "id": 2
     },
     {
-      "title": "ㅂㅈㄷ",
+      "title": "json-server 데이터3",
       "completed": true,
+      "liked": true,
       "id": 3
-    },
-    {
-      "title": "ㅂㅈㄷ",
-      "completed": false,
-      "id": 4
-    },
-    {
-      "title": "ㅁㄻㄴㄹ",
-      "completed": false,
-      "id": 5
-    },
-    {
-      "title": "ㅋㅌㅊㅋㅌㅊ",
-      "completed": false,
-      "id": 6
-    },
-    {
-      "title": "ㅁㅎㅁㅎ",
-      "completed": false,
-      "id": 7
-    },
-    {
-      "title": "ㅋㅌㅊㅋㅌㅊ",
-      "completed": false,
-      "id": 8
-    },
-    {
-      "title": "ㄴㅁㄴㄹ",
-      "completed": false,
-      "id": 9
     }
   ]
 }
