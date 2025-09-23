@@ -36,6 +36,7 @@ export default function TodoDetailPage() {
   } = useQuery({
     queryKey: ["todos", id],
     queryFn: () => fetchTodo(id),
+    gcTimeut: 10 * 60 * 1000,
   });
 
   if (isLoading) {
