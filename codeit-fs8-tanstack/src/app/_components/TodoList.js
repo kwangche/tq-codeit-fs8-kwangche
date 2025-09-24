@@ -3,15 +3,20 @@
 import TodoItem from "@/app/_components/TodoItem";
 import { fetchTodos, toggleTodoStatus, toggleTodoLike } from "@/api/todos";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Pagination from "@/components/Pagination";
+import { useState } from "react";
 
 export default function TodoList() {
+
+  const [currentPage, setCurrentPage] = useState(1);
+
   const {
-    data: todos,
+    data: todosData ,
     isPending,
     error,
   } = useQuery({
-    queryKey: ["todos"],
-    queryFn: fetchTodos,
+    queryKey: ["todos",currentPage],
+    queryFn: () => fetchTodos({ page: currentPage }),
     meta: {
       name: "todos 홈",
     },
@@ -28,35 +33,43 @@ export default function TodoList() {
 
   const toggleLikeMutation = useMutation({
     mutationFn: toggleTodoLike,
+    // When mutate is called:
     onMutate: async (newTodo) => {
-      // 현재 ['todos']라는 쿼리키 이름으로 네트워크 요청 중인 것이 있다면 멈추라는 뜻
-      // 그렇게 해야, 낙관적 업데이트에 사용할 기존 데이터를 덮어쓰지 않겠죠.
-      // query key에 해당되는 캐시데이터를 지우라는 말이 아니에요!
-      await queryClient.cancelQueries({ queryKey: ['todos'] })
+      // Cancel any outgoing refetches
+      // (so they don't overwrite our optimistic update)
+      await queryClient.cancelQueries({ queryKey: ["todos", currentPage] });
 
-      // 백업용 데이터로 사용하기 위해 현재 상태의 getQueryData!
-      const previousTodos = queryClient.getQueryData(['todos'])
+      // Snapshot the previous value
+      const previousTodos = queryClient.getQueryData(["todos", currentPage]);
 
-      // onMutate의 인자로 넘어오는 데이터를 이용하여 낙관적 업데이트를 실행해요.
-      queryClient.setQueryData(["todos"], (old) =>
-        old.map((todo) =>
-          todo.id === newTodo.id ? { ...todo, liked: !todo.liked } : todo,
-        ),
-      );
+      // Optimistically update to the new value
+      queryClient.setQueryData(["todos", currentPage], (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          todos: old.todos.map((todo) =>
+            todo.id === newTodo.id ? { ...todo, liked: !todo.liked } : todo
+          ),
+        };
+      });
 
-      // 혹시나 발생할지 모르는 오류 상황을 대비하여 백업 데이터를 리턴해요.
-      // 이 데이터는 onError 처리에서 사용할 예정이에요.
-      return { previousTodos }
+      // Return a context object with the snapshotted value
+      return { previousTodos };
     },
+    // If the mutation fails,
+    // use the context returned from onMutate to roll back
     onError: (err, newTodo, context) => {
-      // 원복 가능!
-      queryClient.setQueryData(['todos'], context.previousTodos)
+      queryClient.setQueryData(["todos", currentPage], context.previousTodos);
     },
+    // Always refetch after error or success:
     onSettled: () => {
-      // "성공이든 실패든 최신화 시켜라"는 뜻!
-      queryClient.invalidateQueries({ queryKey: ["todos"] });
+      queryClient.invalidateQueries({ queryKey: ["todos", currentPage] });
     },
   });
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
 
   if (isPending)
     return (
@@ -69,20 +82,32 @@ export default function TodoList() {
         {error.message}
       </div>
     );
+
+  const { todos, totalPages } = todosData;
+
   return (
-    <div className="border">
-      {todos.length === 0 ? (
-        <div className="p-4 text-center">할 일이 없습니다.</div>
-      ) : (
-        todos.map((todo) => (
-          <TodoItem
-            key={todo.id}
-            todo={todo}
-            onToggle={toggleMutation.mutate}
-            onLikeToggle={toggleLikeMutation.mutate}
-          />
-        ))
-      )}
+    <div>
+      <div className="border">
+        {todos.length === 0 ? (
+          <div className="p-4 text-center">할 일이 없습니다.</div>
+        ) : (
+          todos.map((todo) => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onToggle={toggleMutation.mutate}
+              onLikeToggle={toggleLikeMutation.mutate}
+            />
+          ))
+        )}
+      </div>
+
+      {/* 페이지네이션 UI */}
+      { <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      /> }
     </div>
   );
 }
